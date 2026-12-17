@@ -97,13 +97,11 @@ function useCloudflareKV(key, initialValue) {
           throw new Error(`Failed to get current state: ${getResponse.status}`);
         }
 
-        const currentState = await getResponse.json();
-
-        // Update only the specific key
-        const newState = {
-          ...currentState,
-          [key]: valueToStore,
-        };
+        // Older API responses may still include preferences. Only send shared fields.
+        const { tasks, tags, priorities, filterByTags } = await getResponse.json();
+        const newState = { tasks, tags, priorities, filterByTags };
+        if (!Object.hasOwn(newState, key)) throw new Error(`Not a shared field: ${key}`);
+        newState[key] = valueToStore;
 
         // Save back to KV
         const putResponse = await fetch(API_URL, {

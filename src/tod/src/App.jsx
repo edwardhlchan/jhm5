@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import useCloudflareKV from './hooks/useCloudflareKV';
+import useLocalStorage from './hooks/useLocalStorage';
 import DashboardView from './components/DashboardView.jsx';
 import StatisticsView from './components/StatisticsView.jsx';
 import SettingsView from './components/SettingsView.jsx';
@@ -9,7 +10,8 @@ function App() {
   const [tasks, setTasks, { loading: tasksLoading, syncing: tasksSyncing, usingLocalStorage: tasksLocal }] = useCloudflareKV('tasks', []);
   const [tags, setTags, { syncing: tagsSyncing }] = useCloudflareKV('tags', ['Work', 'Personal']);
   const [priorities, setPriorities, { syncing: prioritiesSyncing }] = useCloudflareKV('priorities', ['Low', 'Medium', 'High']);
-  const [theme, setTheme, { syncing: themeSyncing }] = useCloudflareKV('theme', 'light');
+  const [preferences, setPreferences] = useLocalStorage('tod.preferences', {});
+  const theme = preferences?.theme === 'dark' ? 'dark' : 'light';
   const [view, setView] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showAddTaskModal, setShowAddTaskModal] = useState(false);
@@ -24,10 +26,10 @@ function App() {
 
   // Show loading indicator while initial data loads
   const isLoading = tasksLoading;
-  const isSyncing = tasksSyncing || tagsSyncing || prioritiesSyncing || themeSyncing || filterSyncing;
+  const isSyncing = tasksSyncing || tagsSyncing || prioritiesSyncing || filterSyncing;
 
   const toggleTheme = () => {
-    setTheme(theme === 'light' ? 'dark' : 'light');
+    setPreferences({ ...preferences, theme: theme === 'light' ? 'dark' : 'light' });
   };
 
   // Comprehensive form validation with multiple field checks and error handling
@@ -113,7 +115,6 @@ function App() {
     setSidebarOpen(false); // Close sidebar when changing views
   };
 
-  // Close sidebar when clicking outside
   useEffect(() => {
     document.documentElement.className = theme;
   }, [theme]);

@@ -3,7 +3,6 @@ const DEFAULT_STATE = {
   tasks: [],
   tags: ["Work", "Personal"],
   priorities: ["Low", "Medium", "High"],
-  theme: "light",
   filterByTags: [],
 };
 
@@ -73,10 +72,6 @@ function normalizeState(input) {
 
   if (Array.isArray(maybe.priorities)) {
     base.priorities = sanitizeStringArray(maybe.priorities, 20, 6, DEFAULT_STATE.priorities);
-  }
-
-  if (typeof maybe.theme === "string") {
-    base.theme = maybe.theme === "dark" ? "dark" : "light";
   }
 
   if (Array.isArray(maybe.filterByTags)) {

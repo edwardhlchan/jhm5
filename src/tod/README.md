@@ -227,7 +227,7 @@ window.TOD_API_URL = 'https://your-worker.your-subdomain.workers.dev/api/tod/sta
 src/
 ├── hooks/
 │   ├── useCloudflareKV.js     # Custom hook for KV storage
-│   └── useLocalStorage.js     # Fallback localStorage hook
+│   └── useLocalStorage.js     # Browser preferences
 ├── components/
 │   ├── DashboardView.jsx      # Main Kanban board
 │   ├── StatisticsView.jsx     # Analytics and charts
@@ -251,12 +251,13 @@ package.json                   # Dependencies and scripts
 
 ## 💾 Data Persistence
 
-All data is stored in **Cloudflare KV storage**:
+**Cloudflare KV** stores only shared data:
 - **Tasks**: Task list with all details
 - **Tags**: Custom tag definitions
 - **Priorities**: Custom priority levels
-- **Theme**: Dark/light preference
 - **Filter State**: Selected tag filters
+
+**Browser preferences** live in the `tod.preferences` localStorage object. Add future device-specific choices alongside `theme`. The app and Worker ignore legacy cloud themes.
 
 ### Fallback Strategy
 If Cloudflare KV is unavailable:
@@ -307,7 +308,7 @@ The Worker supports cross-origin requests with:
 The application supports both light and dark themes:
 - **Light Theme**: Clean, bright interface
 - **Dark Theme**: Easy on the eyes for extended use
-- **Persistent**: Your choice is synced via Cloudflare KV
+- **Persistent**: Each browser profile remembers its own choice and defaults to light.
 
 ## 📊 Statistics Explained
 
