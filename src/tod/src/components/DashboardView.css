@@ -408,13 +408,6 @@
   color: #ff9da7;
 }
 
-.task-editor .form-row.allocation {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-.task-editor .form-group { min-width: 0; margin-bottom: 12px; }
-.task-editor :is(select, input) { padding-inline: 7px; min-height: 44px; }
-.task-editor textarea { min-height: 56px; }
 .stage-filters, .ticket-footer {
   display: flex;
   flex-wrap: wrap;

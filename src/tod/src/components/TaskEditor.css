@@ -1,0 +1,123 @@
+.app .task-editor {
+  --surface: #fff;
+  --line: #cbd4df;
+  --ink: #19283c;
+  --accent: #155cca;
+  --tint: #edf4ff;
+  --gutter: clamp(12px, 3vw, 22px);
+  width: min(500px, 100% - 16px);
+  max-width: calc(100% - 16px);
+  max-height: calc(100dvh - 16px);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 16px;
+  box-shadow: 0 18px 64px #0b1e3e38;
+  overscroll-behavior: contain;
+  scroll-padding-bottom: 80px;
+  container-type: inline-size;
+}
+
+.app.dark dialog.task-editor {
+  color-scheme: dark;
+  --surface: #202329;
+  --line: #505965;
+  --ink: #f1f4f9;
+  --accent: #9cc4ff;
+  --tint: #273956;
+  background: var(--surface);
+}
+
+.task-editor input::placeholder { color: #627185; opacity: 1; }
+.dark .task-editor input::placeholder { color: #adb8c7; }
+
+.app .task-editor .modal-header {
+  margin: 0;
+  padding: 8px var(--gutter);
+  border-color: color-mix(in srgb, var(--line) 60%, transparent);
+}
+
+.task-editor .modal-header h2 { font-size: 1.25rem; color: inherit; }
+.app .task-editor .modal-close { height: 44px; padding: 0; margin-right: -8px; background: transparent; }
+.app .task-editor .modal-close:hover { background: var(--tint); }
+
+.task-editor .modal-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px var(--gutter) 0;
+}
+
+.task-editor .form-group { min-width: 0; margin: 0; }
+.app .task-editor label {
+  margin-bottom: 5px;
+  color: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.app .task-editor :is(input, textarea, select), .ticket-stepper {
+  display: block;
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 11px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+}
+
+.app dialog.task-editor :is(input, textarea, select):focus, .ticket-stepper:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--tint);
+}
+.task-editor button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.task-editor .form-row { grid-template-columns: minmax(94px, 1fr) 132px minmax(138px, 1.5fr); gap: 8px; }
+.app .task-editor .form-row :is(select, input) { padding-inline: 6px; }
+.app .task-editor .ticket-stepper { display: grid; grid-template-columns: 44px 1fr 44px; padding: 0; }
+
+.app .ticket-stepper button {
+  padding: 0;
+  background: var(--tint);
+  border: 0;
+  border-radius: 7px 0 0 7px;
+  color: var(--accent);
+  font: 500 1.3rem/1 system-ui, sans-serif;
+}
+
+.app .ticket-stepper button:last-child { border-radius: 0 7px 7px 0; }
+.app .ticket-stepper button:disabled { cursor: default; opacity: 0.5; }
+.app .ticket-stepper button:enabled:hover { background: color-mix(in srgb, var(--accent) 15%, var(--tint)); }
+
+.app .task-editor #task-tickets {
+  appearance: textfield;
+  min-height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+#task-tickets::-webkit-inner-spin-button, #task-tickets::-webkit-outer-spin-button { appearance: none; margin: 0; }
+
+.task-editor .modal-actions {
+  position: sticky;
+  bottom: 0;
+  background: var(--surface);
+  margin: 0;
+  padding: 12px 0;
+  gap: 8px;
+}
+.task-editor .modal-actions button { min-height: 44px; font: 600 0.94rem system-ui, sans-serif; border-radius: 8px; }
+.app .task-editor .btn-cancel { background: var(--surface); color: var(--ink); border-color: var(--line); }
+.app .task-editor .btn-cancel:hover { background: var(--tint); }
+.app .task-editor .btn-primary { background: #155cca; color: white; }
+.app .task-editor .btn-primary:hover { background: #1049ab; }
+
+@container (width < 406px) {
+  .task-editor .modal-body { gap: 9px; }
+  .task-editor .form-row { grid-template-columns: 1fr minmax(132px, 1fr); gap: 9px 12px; }
+  .task-editor .form-row > :last-child { grid-column: 1 / -1; }
+}

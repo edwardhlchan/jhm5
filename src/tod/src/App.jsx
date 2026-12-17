@@ -48,7 +48,7 @@ function App() {
 
     return filtered.sort((a, b) => {
       if (sortBy === 'deadline') {
-        const due = (task) => task.deadline ? task.deadline.length === 10 ? task.deadline + 'T23:59' : task.deadline : 'z';
+        const due = (task) => task.deadline?.slice(0, 10) || 'z';
         return due(a).localeCompare(due(b));
       }
       if (sortBy === 'priority') {

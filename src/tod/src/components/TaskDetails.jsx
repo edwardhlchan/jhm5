@@ -33,7 +33,7 @@ export default function TaskDetails({ task, onClose, onEdit, onDelete, onStatusC
         <p><strong>User:</strong> {task.user || 'Not set'}</p>
         {task.description && <p className="task-description">{task.description}</p>}
         <p>Priority: {task.priority}</p>
-        <p>Due by: {task.deadline?.replace('T', ' ') || 'None'}</p>
+        <p>Due by: {task.deadline?.slice(0, 10) || 'None'}</p>
         <p>Tickets: {task.tickets ? task.tickets + ' (' + task.tickets * 10 + ' min)' : 'Not set'}</p>
         {task.work?.length > 0 && <p>Time worked: {Math.floor(seconds / 60)}m {seconds % 60}s · Tickets used: {ticketsUsed(task, now)}</p>}
         <p className="task-description"><strong>Remarks:</strong> {task.remarks || 'None'}</p>
