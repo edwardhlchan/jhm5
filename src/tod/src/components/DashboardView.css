@@ -342,6 +342,13 @@
   overflow-wrap: anywhere;
 }
 
+.task-user {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.875rem;
+  opacity: 0.85;
+}
+
 .task-item:hover,
 .task-item:focus-visible {
   border-color: #007bff;

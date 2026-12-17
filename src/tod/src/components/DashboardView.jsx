@@ -118,6 +118,7 @@ const DashboardView = ({ tasks, setTasks, tags, setSortBy, sortBy, filterByTags,
                       onClick={() => setSelectedTask(task)}
                     >
                       {task.title}
+                      {task.user && <span className="task-user">User: {task.user}</span>}
                     </button>
                   ))}
                 </div>
