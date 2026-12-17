@@ -135,6 +135,7 @@
 
 .main-content {
   flex: 1;
+  min-width: 0;
   padding: 20px;
   overflow-y: auto;
 }
@@ -160,6 +161,7 @@
   width: 100%;
   max-width: 500px;
   max-height: 90vh;
+  max-height: 90dvh;
   overflow-y: auto;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
 }
@@ -308,6 +310,7 @@
 
 .modal-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.75rem;
   margin-top: 1.5rem;
@@ -365,9 +368,47 @@
 }
 
 @media (max-width: 768px) {
-  .modal-content {
-    margin: 1rem;
-    max-width: calc(100% - 2rem);
+  .app-header {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .app-header h1 {
+    font-size: 1.2rem;
+  }
+
+  .header-actions {
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .add-task-btn {
+    padding: 12px 10px;
+  }
+
+  .main-content {
+    padding: 12px;
+  }
+
+  .modal-header {
+    padding: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .modal-body {
+    padding: 0 1rem 1rem;
+  }
+
+  .modal-actions button {
+    flex: 1 0 auto;
+    padding-inline: 12px;
+  }
+
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    min-width: 0;
+    font-size: 1rem;
   }
   
   .form-row {

@@ -92,10 +92,10 @@ function App() {
     setIsSubmitting(false);
   };
 
-  // Generates current date string in YYYY-MM-DD format using local timezone
-  // Avoids timezone issues with toISOString() method
-  const getCurrentDateString = () => {
+  // Use calendar days in the browser's time zone, including across DST changes.
+  const getLocalDateString = (days = 0) => {
     const now = new Date();
+    now.setDate(now.getDate() + days);
     const year = now.getFullYear();
     const month = String(now.getMonth() + 1).padStart(2, '0');
     const day = String(now.getDate()).padStart(2, '0');
@@ -121,7 +121,7 @@ function App() {
   // Complex filtering and sorting logic for task display
   // Handles status filtering, tag filtering, and multiple sort options
   const filteredAndSortedTasks = useMemo(() => {
-    let filtered = tasks;
+    let filtered = [...tasks];
     if (filterByStatus) {
       filtered = filtered.filter((task) => task.status === filterByStatus);
     }
@@ -216,7 +216,7 @@ function App() {
         </div>
       ) : (
         <>
-      <header className="app-header">
+      <header className="app-header" inert={showAddTaskModal || showEditTaskModal}>
         <div className="hamburger" onClick={() => setSidebarOpen(!sidebarOpen)}>
           <svg width="24" height="24" viewBox="0 -960 960 960" fill="currentColor">
             <path d="M120-240v-80h720v80H120Zm0-200v-80h720v80H120Zm0-200v-80h720v80H120Z"/>
@@ -243,7 +243,7 @@ function App() {
           </button>
         </div>
       </header>
-      <div className="app-body">
+      <div className="app-body" inert={showAddTaskModal || showEditTaskModal}>
         {sidebarOpen && <div className="overlay" onClick={() => setSidebarOpen(false)}></div>}
         <nav className={`sidebar ${sidebarOpen ? 'open' : ''}`}>
           <ul>
@@ -358,8 +358,8 @@ function App() {
                       id="modal-due-date"
                       name="dueDate"
                       className={formErrors.dueDate ? 'error' : ''}
-                      min={getCurrentDateString()}
-                      defaultValue={getCurrentDateString()}
+                      min={getLocalDateString()}
+                      defaultValue={getLocalDateString(1)}
                     />
                     {formErrors.dueDate && <span className="error-message">{formErrors.dueDate}</span>}
                   </div>
@@ -457,6 +457,7 @@ function App() {
                   <input
                     type="text"
                     id="edit-modal-title"
+                    autoFocus
                     name="title"
                     required
                     placeholder="Enter task title"
@@ -502,9 +503,9 @@ function App() {
                       type="date"
                       id="edit-modal-due-date"
                       name="dueDate"
-                      defaultValue={editingTask.deadline || getCurrentDateString()}
+                      defaultValue={editingTask.deadline || ''}
                       className={formErrors.dueDate ? 'error' : ''}
-                      min={getCurrentDateString()}
+                      min={getLocalDateString()}
                     />
                     {formErrors.dueDate && <span className="error-message">{formErrors.dueDate}</span>}
                   </div>

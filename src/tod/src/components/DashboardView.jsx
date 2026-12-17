@@ -1,5 +1,5 @@
 import React from 'react';
-import TaskItem from './TaskItem';
+import TaskDetails from './TaskDetails';
 import './DashboardView.css';
 
 const DashboardView = ({
@@ -12,6 +12,7 @@ const DashboardView = ({
   setFilterByTags,
   onEditTask,
 }) => {
+  const [selectedTask, setSelectedTask] = React.useState(null);
   const [collapsedColumns, setCollapsedColumns] = React.useState({
     'To-Do': false,
     'In Progress': false,
@@ -25,20 +26,12 @@ const DashboardView = ({
     }));
   };
 
-  const handleEdit = (task) => {
-    if (onEditTask) {
-      onEditTask(task);
-    }
-  };
-
   const handleDelete = (id) => {
-    setTasks(tasks.filter((task) => task.id !== id));
+    setTasks((all) => all.filter((task) => task.id !== id));
   };
 
   const handleStatusChange = (id, status) => {
-    setTasks(
-      tasks.map((task) => (task.id === id ? { ...task, status } : task))
-    );
+    setTasks((all) => all.map((task) => (task.id === id ? { ...task, status } : task)));
   };
 
   const toggleTagFilter = (tag) => {
@@ -109,13 +102,15 @@ const DashboardView = ({
               {!isCollapsed && (
                 <div className="task-list">
                   {statusTasks.map(task => (
-                    <TaskItem
+                    <button
                       key={task.id}
-                      task={task}
-                      handleStatusChange={handleStatusChange}
-                      handleEdit={handleEdit}
-                      handleDelete={handleDelete}
-                    />
+                      type="button"
+                      className="task-item"
+                      aria-haspopup="dialog"
+                      onClick={() => setSelectedTask(task)}
+                    >
+                      {task.title}
+                    </button>
                   ))}
                 </div>
               )}
@@ -123,6 +118,15 @@ const DashboardView = ({
           );
         })}
       </div>
+      {selectedTask && (
+        <TaskDetails
+          task={selectedTask}
+          onClose={() => setSelectedTask(null)}
+          onEdit={onEditTask}
+          onDelete={handleDelete}
+          onStatusChange={handleStatusChange}
+        />
+      )}
     </div>
   );
 };
