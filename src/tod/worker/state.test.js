@@ -28,3 +28,23 @@ test('PUT saves shared fields only, even for older clients', async () => {
   assert.equal(response.status, 204);
   assert.deepEqual(saved, shared);
 });
+
+test('task details and active or finished work survive PUT and GET', async () => {
+  const task = { ...shared.tasks[0], user: 'Kai', remarks: 'Call back', tickets: 2, deadline: '2027-01-01T10:30' };
+  const tasks = [
+    { ...task, status: 'In Progress', work: [[100, 200], [300]] },
+    { ...task, id: 2, status: 'Done', work: [[100, 200]], finishedAt: 200 },
+  ];
+  let data;
+  const env = { TOD_KV: { put: async (_key, body) => { data = JSON.parse(body); }, get: async () => data } };
+  await worker.fetch(new Request(url, { method: 'PUT', body: JSON.stringify({ tasks }) }), env);
+  const response = await worker.fetch(new Request(url), env);
+  assert.deepEqual((await response.json()).tasks, tasks);
+});
+
+test('ignore overlapping or out-of-order work without dropping adjacent intervals', async () => {
+  const task = { ...shared.tasks[0], status: 'In Progress', work: [[100, 200], [150, 250], [10, 60], [200, 300], [300]] };
+  const env = { TOD_KV: { get: async () => ({ tasks: [task] }) } };
+  const response = await worker.fetch(new Request(url), env);
+  assert.deepEqual((await response.json()).tasks[0].work, [[100, 200], [200, 300], [300]]);
+});

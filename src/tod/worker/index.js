@@ -121,7 +121,28 @@ function sanitizeTask(value) {
     tags,
     deadline,
     createdAt,
+    user: coerceTrimmedString(raw.user, 100) ?? undefined,
+    remarks: coerceTrimmedString(raw.remarks, 2000) ?? undefined,
+    tickets: Number.isSafeInteger(raw.tickets) && raw.tickets > 0 && raw.tickets <= 9999 ? raw.tickets : undefined,
+    finishedAt: status === "Done" && validTime(raw.finishedAt) ? raw.finishedAt : undefined,
+    work: sanitizeWork(raw.work, status),
   };
+}
+
+function sanitizeWork(work, status) {
+  if (!Array.isArray(work)) return undefined;
+  let lastEnd = 0;
+  return work.filter((interval, i) => {
+    if (!Array.isArray(interval) || !validTime(interval[0]) || interval[0] < lastEnd) return false;
+    if (interval.length === 1) return status === "In Progress" && i === work.length - 1;
+    if (interval.length !== 2 || !validTime(interval[1]) || interval[1] < interval[0]) return false;
+    lastEnd = interval[1];
+    return true;
+  });
+}
+
+function validTime(value) {
+  return Number.isSafeInteger(value) && value >= 0 && value <= 8640000000000000;
 }
 
 function sanitizeStringArray(value, maxLength, maxItems, fallback) {

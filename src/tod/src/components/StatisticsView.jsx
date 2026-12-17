@@ -1,68 +1,79 @@
-import React from 'react';
-import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip, Legend } from 'recharts';
+import { useEffect, useState } from 'react';
+import { Bar, BarChart, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { report, stages, timeRange } from '../tickets';
+import TimeRange from './TimeRange';
 import './StatisticsView.css';
 
-const StatisticsView = ({ tasks }) => {
-  // Data preparation for chart visualization - groups tasks by status and priority
-  const statusData = [
-    { name: 'To-Do', value: tasks.filter((t) => t.status === 'To-Do').length },
-    { name: 'In Progress', value: tasks.filter((t) => t.status === 'In Progress').length },
-    { name: 'Done', value: tasks.filter((t) => t.status === 'Done').length },
-  ];
+const colors = ['#2585cc', '#dc9426', '#219777'];
 
-  const priorityData = [
-    { name: 'Low', count: tasks.filter((t) => t.priority === 'Low').length },
-    { name: 'Medium', count: tasks.filter((t) => t.priority === 'Medium').length },
-    { name: 'High', count: tasks.filter((t) => t.priority === 'High').length },
-  ];
+function Totals({ title, values }) {
+  return (
+    <section>
+      <h3>{title}</h3>
+      <dl className="report-totals">
+        {Object.entries(values).map(([label, count]) => (
+          <div key={label}><dt>{label}</dt><dd>{count}</dd></div>
+        ))}
+      </dl>
+    </section>
+  );
+}
 
-  const COLORS = ['#0088FE', '#00C49F', '#FFBB28'];
-  const totalTasks = tasks.length;
-  const completedTasks = tasks.filter((t) => t.status === 'Done').length;
-  const completionPercentage = totalTasks > 0 ? ((completedTasks / totalTasks) * 100).toFixed(2) : 0;
+export default function StatisticsView({ tasks }) {
+  const [selection, setSelection] = useState({ name: 'All time' });
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 10000);
+    return () => clearInterval(timer);
+  }, []);
+  const { name, from, to } = selection;
+  const range = timeRange(name, now, from, to);
+  const { assigned, finished, within, outside, ticketsAssigned, ticketsFinished, used } = report(tasks, range, now);
+  const statusData = Object.entries(stages).map(([status, label]) => ({
+    name: label, value: assigned.filter((task) => task.status === status).length,
+  }));
+  const priorityData = ['Low', 'Medium', 'High'].map((priority) => ({
+    name: priority, count: assigned.filter((task) => task.priority === priority).length,
+  }));
+  const completion = assigned.length ? Math.round(100 * assigned.filter((task) => task.status === 'Done').length / assigned.length) : 0;
 
   return (
     <div className="statistics-view">
       <h2>Statistics</h2>
-      <div className="summary-card">
-        <h3>Total Tasks: {totalTasks}</h3>
-        <h3>Completion: {completionPercentage}%</h3>
+      <TimeRange name={name} range={range} now={now} onChange={(next) => { setNow(Date.now()); setSelection(next); }} />
+      <div className="report-summary">
+        <Totals title="Tasks" values={{
+          'Total tasks assigned': assigned.length, 'Total tasks finished': finished,
+          'Within allocated time': within, 'Outside allocated time': outside,
+          ...(finished > within + outside && { 'Without timing data': finished - within - outside }),
+        }} />
+        <Totals title="Tickets" values={{
+          'Total tickets assigned': ticketsAssigned, 'Total tickets finished': ticketsFinished, 'Total tickets used': used,
+        }} />
       </div>
-      {/* Interactive charts for visual task analysis using Recharts library */}
-      <div className="charts">
-        <div className="chart">
-          <h3>Task Status</h3>
-          <PieChart width={400} height={400}>
-            <Pie
-              data={statusData}
-              cx={200}
-              cy={200}
-              labelLine={false}
-              outerRadius={80}
-              fill="#8884d8"
-              dataKey="value"
-            >
-              {statusData.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-              ))}
-            </Pie>
-            <Tooltip />
-            <Legend />
-          </PieChart>
+      <h3>Tasks assigned in this period · {completion}% complete</h3>
+      {assigned.length > 0 ? (
+        <div className="charts">
+          <section><h4>Task status</h4>
+            <ResponsiveContainer width="100%" height={260}>
+              <PieChart>
+                <Pie data={statusData} dataKey="value" innerRadius="48%" outerRadius="82%" isAnimationActive={false}>
+                  {statusData.map((entry, index) => <Cell key={entry.name} fill={colors[index]} />)}
+                </Pie>
+                <Tooltip /><Legend />
+              </PieChart>
+            </ResponsiveContainer>
+          </section>
+          <section><h4>Task priority</h4>
+            <ResponsiveContainer width="100%" height={260}>
+              <BarChart data={priorityData}>
+                <XAxis dataKey="name" stroke="currentColor" /><YAxis width={38} allowDecimals={false} stroke="currentColor" />
+                <Tooltip /><Bar name="Tasks" dataKey="count" fill="#219777" maxBarSize={64} isAnimationActive={false} />
+              </BarChart>
+            </ResponsiveContainer>
+          </section>
         </div>
-        <div className="chart">
-          <h3>Task Priority</h3>
-          <BarChart width={500} height={300} data={priorityData}>
-            <XAxis dataKey="name" />
-            <YAxis />
-            <Tooltip />
-            <Legend />
-            <Bar dataKey="count" fill="#82ca9d" />
-          </BarChart>
-        </div>
-      </div>
+      ) : <p>No tasks assigned in this period.</p>}
     </div>
   );
-};
-
-export default StatisticsView;
+}

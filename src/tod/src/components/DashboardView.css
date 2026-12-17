@@ -252,7 +252,7 @@
 
 .task-board {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
   gap: 16px;
   align-items: start;
 }
@@ -347,7 +347,7 @@
   border-color: #007bff;
 }
 
-.task-details {
+:is(.task-editor, .task-details) {
   padding: 0;
   border: none;
   color: inherit;
@@ -355,16 +355,16 @@
   width: min(500px, 100% - 2rem);
 }
 
-.task-details::backdrop {
+:is(.task-editor, .task-details)::backdrop {
   background: rgb(0 0 0 / 50%);
 }
 
-.task-details .modal-header {
+:is(.task-editor, .task-details) .modal-header {
   padding-bottom: 1rem;
   gap: 12px;
 }
 
-.task-details .modal-close {
+:is(.task-editor, .task-details) .modal-close {
   font-size: 1.5rem;
   min-width: 44px;
 }
@@ -399,4 +399,35 @@
 
 .app.dark .task-details .delete-task {
   color: #ff9da7;
+}
+
+.task-editor .form-row.allocation {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.task-editor .form-group { min-width: 0; margin-bottom: 12px; }
+.task-editor :is(select, input) { padding-inline: 7px; min-height: 44px; }
+.task-editor textarea { min-height: 56px; }
+.stage-filters, .ticket-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  align-items: center;
+}
+.stage-filters label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.stage-filters input { margin: 0; width: 17px; height: 17px; }
+.dashboard-view { min-height: 100%; display: flex; flex-direction: column; }
+.ticket-footer {
+  margin-top: auto;
+  padding-top: 20px;
+  line-height: 1.8;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
 }

@@ -1,27 +1,54 @@
 .statistics-view {
-  padding: 20px;
+  --rule: #ccc;
+  --surface: white;
+  max-width: 1100px;
+  margin-inline: auto;
+  font-variant-numeric: tabular-nums;
 }
-
-.summary-card {
-  display: flex;
-  justify-content: space-around;
-  background-color: #f9f9f9;
-  padding: 20px;
-  border-radius: 5px;
-  margin-bottom: 20px;
+.app.dark .statistics-view { --rule: #555; --surface: #2a2a2a; color-scheme: dark; }
+.statistics-view h2 { margin: 0 0 12px; }
+.range-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-size: 0.9rem; }
+.range-bar details { position: relative; max-width: 100%; }
+.range-bar summary {
+  cursor: pointer;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 12px;
+  min-height: 44px;
 }
-
-.app.dark .summary-card {
-  background-color: #2a2a2a;
+.range-panel {
+  position: absolute;
+  top: calc(100% + 5px);
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 10px;
+  width: min(360px, 100vw - 28px);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  box-shadow: 0 6px 16px #0002;
 }
-
-.charts {
-  display: flex;
-  justify-content: space-around;
-  flex-wrap: wrap;
+.range-panel button { min-height: 44px; padding: 6px; }
+.range-panel button:nth-last-of-type(2) { grid-column: 1 / -1; }
+.app .range-panel button[aria-pressed="true"] { background: #edbb48; color: #232323; border-color: #b97d09; font-weight: bold; }
+.range-panel label { font-size: 0.85rem; padding-block: 8px; min-width: 0; }
+.range-panel input { display: block; margin-top: 6px; width: 100%; min-width: 0; padding-inline: 4px; min-height: 44px; }
+.app .range-panel button[type="submit"] { grid-column: 2; background: #0056b3; color: white; }
+.report-summary, .charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 0 36px;
 }
-
-.chart {
-  margin: 20px;
-  text-align: center;
+.report-summary { margin-top: 18px; border-block: 1px solid var(--rule); }
+.report-totals > div { display: flex; align-items: baseline; justify-content: space-between; padding: 7px 0; gap: 12px; }
+.report-totals > div + div { border-top: 1px solid var(--rule); }
+.report-totals dd { margin: 0; font-size: 1.2rem; font-weight: 600; }
+.charts section { min-width: 0; text-align: center; }
+.charts h4 { margin: 8px 0; }
+.charts .recharts-default-tooltip { color: #333; }
+@media (max-width: 365px) {
+  .range-panel label { grid-column: 1 / -1; padding-block: 0; }
 }
