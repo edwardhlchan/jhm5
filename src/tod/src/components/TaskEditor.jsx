@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { localDate } from '../tickets';
+import { localDate, suggestDueTime } from '../tickets';
 
 export default function TaskEditor({ task, onSave, onClose }) {
   const dialog = useRef(null);
@@ -7,6 +7,8 @@ export default function TaskEditor({ task, onSave, onClose }) {
   const [date, time] = task?.deadline?.split('T') ?? [];
   const [dueDate, setDueDate] = useState(() => task ? date || '' : localDate(Date.now(), 1));
   const [tickets, setTickets] = useState(task?.tickets ?? 1);
+  const [dueTime, setDueTime] = useState(() => task ? time ?? '' : suggestDueTime(tickets));
+  const autoTime = useRef(!task);
   const prefix = task ? 'edit-modal' : 'modal';
   const today = localDate(Date.now());
 
@@ -22,7 +24,6 @@ export default function TaskEditor({ task, onSave, onClose }) {
     if (title.length < 3) return setError('Title must be at least 3 characters long.');
     const tags = form.get('tags').split(',').map((tag) => tag.trim()).filter(Boolean);
     if (tags.length > 10 || tags.some((tag) => tag.length > 20)) return setError('Use up to 10 tags of 20 characters each.');
-    const dueTime = form.get('dueTime');
     const deadline = dueDate ? dueDate + (dueTime ? `T${dueTime}` : '') : null;
     if (deadline && deadline !== task?.deadline && dueDate < localDate(Date.now())) {
       return setError('Choose today or a later date.');
@@ -62,7 +63,10 @@ export default function TaskEditor({ task, onSave, onClose }) {
           <div className="form-group">
             <label htmlFor="task-tickets">Tickets *</label>
             <input type="number" id="task-tickets" required min="1" max="9999" step="1" value={tickets}
-              onChange={(e) => setTickets(e.target.value)} aria-describedby="budget" />
+              onChange={({ target }) => {
+                setTickets(target.value);
+                if (autoTime.current && target.validity.valid) setDueTime(suggestDueTime(target.valueAsNumber));
+              }} aria-describedby="budget" />
             <small className="form-help" id="budget">{tickets ? `${tickets * 10} min allocated` : '10 min per ticket'}</small>
           </div>
         </div>
@@ -74,7 +78,11 @@ export default function TaskEditor({ task, onSave, onClose }) {
           </div>
           <div className="form-group">
             <label htmlFor="due-time">Due time</label>
-            <input type="time" id="due-time" name="dueTime" defaultValue={time ?? ''} disabled={!dueDate} />
+            <input type="time" id="due-time" name="dueTime" value={dueTime} disabled={!dueDate}
+              onChange={(e) => {
+                autoTime.current = false;
+                setDueTime(e.target.value);
+              }} />
           </div>
         </div>
         <div className="form-group">

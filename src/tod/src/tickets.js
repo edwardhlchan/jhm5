@@ -2,6 +2,10 @@ export const stages = { 'To-Do': 'Assigned', 'In Progress': 'In Progress', Done:
 export const presets = ['Today', 'Yesterday', 'Last 24 Hours', 'Last 7 Days', 'Last 14 Days', 'Last 30 Days', 'This Month', 'Last Month', 'All time'];
 const block = 10 * 60 * 1000;
 
+export function suggestDueTime(tickets) {
+  return new Date(Date.now() + tickets * block).toTimeString().slice(0, 5);
+}
+
 // Each work interval is [start, end] in epoch milliseconds, or [start] while running.
 export function changeStage(task, status, now = Date.now()) {
   if (task.status === status) return task;
