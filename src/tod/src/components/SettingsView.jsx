@@ -1,97 +1,52 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import Icon from './Icon';
 import './SettingsView.css';
 
-const SettingsView = ({
-  tags,
-  setTags,
-  priorities,
-  setPriorities,
-}) => {
-  const [newTag, setNewTag] = useState('');
-  const [newPriority, setNewPriority] = useState('');
+function Labels({ name, heading, items, onChange, children }) {
+  const [error, setError] = useState('');
+  function add(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const value = form.elements.label.value.trim();
+    if (!value || (name === 'tag' && value.includes(','))) return setError(`Enter a single ${name}.`);
+    if (items.some(item => item.toLowerCase() === value.toLowerCase())) return setError(`That ${name} already exists.`);
+    onChange([...items, value]);
+    form.reset();
+    setError('');
+  }
+  return (
+    <section className="settings-section">
+      <h2>{heading}</h2>
+      <p>{children}</p>
+      <form onSubmit={add}>
+        <input name="label" aria-label={`New ${name}`} placeholder={`New ${name}`} required maxLength={name === 'tag' ? 20 : 40} />
+        <button className="btn-primary" aria-label={`Add ${name}`}><Icon name="plus" />Add</button>
+      </form>
+      {error && <p className="error-message" role="alert">{error}</p>}
+      <ul>
+        {items.map(item => (
+          <li key={item}>
+            <span>{item}</span>
+            <button aria-label={`Remove ${name} ${item}`} disabled={name === 'priority' && items.length === 1}
+              onClick={() => { onChange(items.filter(value => value !== item)); setError(''); }}>
+              <Icon name="close" />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
-  const handleAddTag = () => {
-    if (newTag && !tags.includes(newTag)) {
-      setTags([...tags, newTag]);
-      setNewTag('');
-    }
-  };
-
-  const handleDeleteTag = (tagToDelete) => {
-    setTags(tags.filter((tag) => tag !== tagToDelete));
-  };
-
-  const handleAddPriority = () => {
-    if (newPriority && !priorities.includes(newPriority)) {
-      setPriorities([...priorities, newPriority]);
-      setNewPriority('');
-    }
-  };
-
-  const handleDeletePriority = (priorityToDelete) => {
-    if (priorities.length > 1) {
-      setPriorities(priorities.filter((p) => p !== priorityToDelete));
-    }
-  };
-
+export default function SettingsView({ tags, setTags, priorities, setPriorities }) {
   return (
     <div className="settings-view">
-      <h2>Settings</h2>
-      {/* Tag management section - add, delete, and view all available tags */}
-      <div className="settings-section">
-        <h3>Manage Tags</h3>
-        <div className="add-item-form">
-          <input
-            type="text"
-            value={newTag}
-            onChange={(e) => setNewTag(e.target.value)}
-            placeholder="New tag"
-          />
-          <button onClick={handleAddTag} className="add-btn">
-            <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24" fill="currentColor">
-              <path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"/>
-            </svg>
-          </button>
-        </div>
-        <div className="items-list">
-          {tags.map((tag) => (
-            <div key={tag} className="item-pill">
-              <span>{tag}</span>
-              <button onClick={() => handleDeleteTag(tag)} className="delete-btn">×</button>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Priority management section - add, delete, and view all available priorities */}
-      <div className="settings-section">
-        <h3>Manage Priorities</h3>
-        <div className="add-item-form">
-          <input
-            type="text"
-            value={newPriority}
-            onChange={(e) => setNewPriority(e.target.value)}
-            placeholder="New priority"
-          />
-          <button onClick={handleAddPriority} className="add-btn">
-            <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24" fill="currentColor">
-              <path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"/>
-            </svg>
-          </button>
-        </div>
-        <div className="items-list">
-          {priorities.map((p) => (
-            <div key={p} className="item-pill">
-              <span>{p}</span>
-              {priorities.length > 1 && (
-                <button onClick={() => handleDeletePriority(p)} className="delete-btn">×</button>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
+      <Labels heading="Tags" name="tag" items={tags} onChange={setTags}>
+        Manage shortcuts for the task form. Tags on existing tasks stay available for filtering.
+      </Labels>
+      <Labels heading="Priorities" name="priority" items={priorities} onChange={setPriorities}>
+        Listed from lowest to highest. Removing a priority keeps it on existing tasks.
+      </Labels>
     </div>
   );
-};
-
-export default SettingsView;
+}

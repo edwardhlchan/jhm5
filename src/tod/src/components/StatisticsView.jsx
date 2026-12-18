@@ -1,25 +1,22 @@
 import { useEffect, useState } from 'react';
-import { Bar, BarChart, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { report, stages, timeRange } from '../tickets';
 import TimeRange from './TimeRange';
 import './StatisticsView.css';
 
-const colors = ['#2585cc', '#dc9426', '#219777'];
-
-function Totals({ title, values }) {
+function Breakdown({ items }) {
   return (
-    <section>
-      <h3>{title}</h3>
-      <dl className="report-totals">
-        {Object.entries(values).map(([label, count]) => (
-          <div key={label}><dt>{label}</dt><dd>{count}</dd></div>
-        ))}
-      </dl>
-    </section>
+    <dl className="report-breakdown">
+      {items.map(([label, count, color]) => (
+        <div key={label} style={{ '--mark': color }}>
+          <dt>{label}</dt>
+          <dd>{count}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
-export default function StatisticsView({ tasks }) {
+export default function StatisticsView({ tasks, priorities = [] }) {
   const [selection, setSelection] = useState({ name: 'All time' });
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
@@ -29,51 +26,80 @@ export default function StatisticsView({ tasks }) {
   const { name, from, to } = selection;
   const range = timeRange(name, now, from, to);
   const { assigned, finished, within, outside, ticketsAssigned, ticketsFinished, used } = report(tasks, range, now);
-  const statusData = Object.entries(stages).map(([status, label]) => ({
-    name: label, value: assigned.filter((task) => task.status === status).length,
-  }));
-  const priorityData = ['Low', 'Medium', 'High'].map((priority) => ({
-    name: priority, count: assigned.filter((task) => task.priority === priority).length,
-  }));
-  const completion = assigned.length ? Math.round(100 * assigned.filter((task) => task.status === 'Done').length / assigned.length) : 0;
+
+  // Keep configured order, then include priorities still used by older tasks.
+  const priorityCounts = new Map(priorities.map((priority) => [priority, 0]));
+  const statusCounts = Object.fromEntries(Object.keys(stages).map((status) => [status, 0]));
+  for (const task of assigned) {
+    const priority = task.priority || 'No priority';
+    priorityCounts.set(priority, (priorityCounts.get(priority) ?? 0) + 1);
+    statusCounts[task.status]++;
+  }
+  const share = (count) => `${assigned.length ? 100 * count / assigned.length : 0}%`;
+  const completion = assigned.length ? Math.round(100 * statusCounts.Done / assigned.length) : 0;
+  const efficiency = [
+    ['Within allocated time', within, 'var(--ok)'],
+    ['Outside allocated time', outside, 'var(--red)'],
+    ['Without timing data', finished - within - outside, 'var(--muted)'],
+  ];
 
   return (
     <div className="statistics-view">
-      <h2>Statistics</h2>
       <TimeRange name={name} range={range} now={now} onChange={(next) => { setNow(Date.now()); setSelection(next); }} />
       <div className="report-summary">
-        <Totals title="Tasks" values={{
-          'Total tasks assigned': assigned.length, 'Total tasks finished': finished,
-          'Within allocated time': within, 'Outside allocated time': outside,
-          ...(finished > within + outside && { 'Without timing data': finished - within - outside }),
-        }} />
-        <Totals title="Tickets" values={{
-          'Total tickets assigned': ticketsAssigned, 'Total tickets finished': ticketsFinished, 'Total tickets used': used,
-        }} />
+        <dl>
+          <div><dt>Total tasks assigned</dt><dd>{assigned.length}</dd></div>
+          <div><dt>Total tasks finished</dt><dd>{finished}</dd></div>
+        </dl>
+        <dl>
+          <div><dt>Total tickets assigned</dt><dd>{ticketsAssigned}</dd></div>
+          <div><dt>Total tickets finished</dt><dd>{ticketsFinished}</dd></div>
+          <div><dt>Total tickets used</dt><dd>{used}</dd></div>
+        </dl>
       </div>
-      <h3>Tasks assigned in this period · {completion}% complete</h3>
-      {assigned.length > 0 ? (
-        <div className="charts">
-          <section><h4>Task status</h4>
-            <ResponsiveContainer width="100%" height={260}>
-              <PieChart>
-                <Pie data={statusData} dataKey="value" innerRadius="48%" outerRadius="82%" isAnimationActive={false}>
-                  {statusData.map((entry, index) => <Cell key={entry.name} fill={colors[index]} />)}
-                </Pie>
-                <Tooltip /><Legend />
-              </PieChart>
-            </ResponsiveContainer>
-          </section>
-          <section><h4>Task priority</h4>
-            <ResponsiveContainer width="100%" height={260}>
-              <BarChart data={priorityData}>
-                <XAxis dataKey="name" stroke="currentColor" /><YAxis width={38} allowDecimals={false} stroke="currentColor" />
-                <Tooltip /><Bar name="Tasks" dataKey="count" fill="#219777" maxBarSize={64} isAnimationActive={false} />
-              </BarChart>
-            </ResponsiveContainer>
-          </section>
-        </div>
-      ) : <p>No tasks assigned in this period.</p>}
+      <div className="report-charts">
+        <section>
+          <h2>Task status</h2>
+          <p>Tasks assigned in this period</p>
+          {assigned.length > 0 && (
+            <div className="completion-ring" style={{
+              '--done': share(statusCounts.Done),
+              '--started': share(statusCounts.Done + statusCounts['In Progress']),
+            }}>
+              <strong>{completion}%</strong> complete
+            </div>
+          )}
+          <Breakdown items={[
+            [stages['To-Do'], statusCounts['To-Do'], 'var(--muted)'],
+            [stages['In Progress'], statusCounts['In Progress'], 'var(--active)'],
+            [stages.Done, statusCounts.Done, 'var(--ok)'],
+          ]} />
+        </section>
+        <section>
+          <h2>Task priority</h2>
+          <p>Tasks assigned in this period</p>
+          {assigned.length ? (
+            <dl className="priority-bars">
+              {Array.from(priorityCounts, ([priority, count]) => (
+                <div key={priority} style={{ '--share': share(count) }}>
+                  <dt>{priority}</dt>
+                  <dd>{count}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : <p>No tasks assigned in this period.</p>}
+        </section>
+        <section aria-labelledby="efficiency-title">
+          <h2 id="efficiency-title">Ticket efficiency</h2>
+          <p>Tasks finished in this period</p>
+          <div className="efficiency-bar" aria-hidden="true">
+            {efficiency.map(([label, count, color]) => (
+              <span key={label} style={{ flex: count, background: color }} />
+            ))}
+          </div>
+          <Breakdown items={efficiency} />
+        </section>
+      </div>
     </div>
   );
 }

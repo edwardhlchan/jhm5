@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-
 import { elapsed, stages, ticketsUsed } from '../tickets';
+import Icon from './Icon';
 
-export default function TaskDetails({ task, onClose, onEdit, onDelete, onStatusChange }) {
+export default function TaskDetails({ task }) {
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     if (task.status !== 'In Progress') return;
@@ -10,72 +10,41 @@ export default function TaskDetails({ task, onClose, onEdit, onDelete, onStatusC
     return () => clearInterval(timer);
   }, [task.status]);
   const seconds = Math.floor(elapsed(task, now) / 1000);
-  const dialog = useRef(null);
-
-  useEffect(() => {
-    dialog.current.showModal();
-  }, []);
-
-  const close = () => {
-    dialog.current.close();
-    onClose();
-  };
-
   return (
-    <dialog ref={dialog} className="modal-content task-details" aria-labelledby="task-title" onCancel={close}>
-      <div className="modal-header">
-        <h2 id="task-title">{task.title}</h2>
-        <button type="button" className="modal-close" aria-label="Close" onClick={close}>
-          ×
-        </button>
-      </div>
-      <div className="modal-body">
-        <p><strong>User:</strong> {task.user || 'Not set'}</p>
-        {task.description && <p className="task-description">{task.description}</p>}
-        <p>Priority: {task.priority}</p>
-        <p>Due by: {task.deadline?.slice(0, 10) || 'None'}</p>
-        <p>Tickets: {task.tickets ? task.tickets + ' (' + task.tickets * 10 + ' min)' : 'Not set'}</p>
-        {task.work?.length > 0 && <p>Time worked: {Math.floor(seconds / 60)}m {seconds % 60}s · Tickets used: {ticketsUsed(task, now)}</p>}
-        <p className="task-description"><strong>Remarks:</strong> {task.remarks || 'None'}</p>
-        {task.tags.length > 0 && <p>Tags: {task.tags.join(', ')}</p>}
-        <div className="status-buttons" role="group" aria-label="Status">
-          {Object.keys(stages).map((status) => (
-            <button
-              type="button"
-              key={status}
-              aria-pressed={task.status === status}
-              onClick={() => {
-                close();
-                if (task.status !== status) onStatusChange(task.id, status);
-              }}
-            >
-              {stages[status]}
-            </button>
-          ))}
-        </div>
-        <div className="modal-actions">
-          <button
-            type="button"
-            className="delete-task"
-            onClick={() => {
-              close();
-              onDelete(task.id);
-            }}
-          >
-            Delete
+    <div>
+      <div className="stage-actions" role="group" aria-label="Change stage and save">
+        {Object.entries(stages).map(([stage, label]) => (
+          <button key={stage} type="submit" name="stage" value={stage} aria-pressed={task.status === stage}
+            disabled={stage === task.status} title={`Save changes and move to ${label}`}>
+            <Icon name={stage} />{label}
           </button>
-          <button
-            type="button"
-            className="btn-primary"
-            onClick={() => {
-              close();
-              onEdit(task);
-            }}
-          >
-            Edit
-          </button>
-        </div>
+        ))}
       </div>
-    </dialog>
+      <p className="editor-note">Changing stage saves your edits.</p>
+      {task.work?.length > 0 && (
+        <p className="work-time"><Icon name="clock" />{Math.floor(seconds / 60)}m {seconds % 60}s · {ticketsUsed(task, now)} tickets used</p>
+      )}
+    </div>
+  );
+}
+
+export function DeleteTask({ task, onDelete }) {
+  const confirmation = useRef(null);
+  return (
+    <>
+      <button type="button" className="delete-task" onClick={() => confirmation.current.showModal()}>Delete</button>
+      <dialog className="confirm-delete" role="alertdialog" ref={confirmation} aria-labelledby="delete-title"
+        aria-describedby="delete-description" onCancel={event => event.stopPropagation()}>
+        <h2 id="delete-title">Delete task?</h2>
+        <p id="delete-description">“{task.title}” and its time records will be removed.</p>
+        <div>
+          <button type="button" onClick={() => confirmation.current.close()}>Cancel</button>
+          <button type="button" className="confirm-btn" onClick={() => {
+            confirmation.current.close();
+            onDelete(task);
+          }}>Delete task</button>
+        </div>
+      </dialog>
+    </>
   );
 }

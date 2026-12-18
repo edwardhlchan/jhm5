@@ -1,68 +1,79 @@
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+:root {
+  --bg: #f7f9fd;
+  --side: #edf1f9;
+  --card: #fff;
+  --line: #dce3ef;
+  --ink: #17233b;
+  --muted: #53627b;
+  --accent: #3456cf;
+  --soft: #dce6ff;
+  --active: #a45c00;
+  --ok: #08755b;
+  --red: #b92f3a;
+  --numbers: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  color-scheme: light;
+  font: 15px/1.45 Inter, 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+:root.dark {
+  --bg: #131823;
+  --side: #10151f;
+  --card: #1c2433;
+  --line: #344259;
+  --ink: #f1f4fc;
+  --muted: #aebed6;
+  --accent: #9eb6ff;
+  --soft: #273b67;
+  --active: #ffbc59;
+  --ok: #64d2ae;
+  --red: #ff949e;
+  color-scheme: dark;
 }
 
-* {
-  box-sizing: border-box;
+* { box-sizing: border-box; }
+body, h1, h2, h3, h4, p, dl, dd { margin: 0; }
+button, input, select, textarea { color: inherit; font: inherit; }
+button, a, summary, select, input[type='checkbox'] { cursor: pointer; }
+button, .back-to-projects-btn {
+  border: 0;
+  border-radius: 9px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  background: transparent;
+  min-height: 38px;
+  padding: 8px 12px;
+  font-weight: 550;
+  font-size: 14px;
+  text-decoration: none;
+  transition: background-color .15s, color .15s, border-color .15s;
 }
-
-button {
-  padding: 8px 16px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  background-color: #f8f9fa;
-  cursor: pointer;
+button:disabled { cursor: default; opacity: .55; }
+button:enabled:hover, .back-to-projects-btn:hover { background: var(--soft); color: var(--accent); }
+.btn-primary { color: var(--card); background: var(--accent); font-weight: 600; padding-inline: 16px; }
+.btn-primary:enabled:hover { color: var(--card); background: var(--accent); filter: brightness(.9); }
+input:not([type='checkbox']), select, textarea {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 9px 11px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
 }
-
-button:hover {
-  background-color: #e9ecef;
+input::placeholder, textarea::placeholder { color: var(--muted); }
+input[type='checkbox'] { accent-color: var(--accent); width: 17px; height: 17px; margin: 0; flex: none; }
+textarea { resize: vertical; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.icon, .back-icon { flex: none; width: 18px; height: 18px; }
+.error-message { color: var(--red); font-size: 14px; }
+@media (max-width: 720px), (pointer: coarse) {
+  button, .back-to-projects-btn { min-height: 44px; }
+  input, textarea, select { font-size: 16px; }
 }
-
-input, textarea, select {
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  padding: 8px;
-  font-family: inherit;
-  background-color: #ffffff;
-  color: #333333;
-}
-
-input:focus, textarea:focus, select:focus {
-  outline: none;
-  border-color: #007bff;
-}
-
-/* Dark mode styles for form elements */
-.app.dark input,
-.app.dark textarea,
-.app.dark select {
-  background-color: #2d2d2d;
-  border-color: #555;
-  color: #e0e0e0;
-}
-
-.app.dark input:focus,
-.app.dark textarea:focus,
-.app.dark select:focus {
-  border-color: #4a90e2;
-}
-
-.app.dark button {
-  background-color: #404040;
-  border-color: #555;
-  color: #e0e0e0;
-}
-
-.app.dark button:hover {
-  background-color: #505050;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }
